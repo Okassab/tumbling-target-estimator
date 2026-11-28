@@ -1,7 +1,5 @@
 import numpy as np
 
-
-
 # Angular velocity values taken for the made-up satellite
 w_1 = 3
 w_2 = 2
@@ -69,14 +67,11 @@ beta = np.array([b0, b1, b2, b3])
 B_beta = B_from_beta(beta)
 
 # Direction Cosine Matrix gotten using quaternion and it's transpose at t = 0
-# C = np.identity(3)
 C = dcm_from_beta(beta)
 C_T = np.transpose(C)
 
 # Solving euler rotational equation of motion at t = 0
 dot_w = - (I_inv @ tilde_w) @ (I @ w)
-# Solving DCM Kinematic Differential Equation at t = 0
-# dot_C = - (tilde_w @ C)
 # Solving Euler parameter (quaternion) kinematic diff equation at t = 0
 dot_beta = (1/2) * (B_beta @ w)
 # Calculating Angular Moment at t = 0
@@ -89,19 +84,16 @@ for s in range(steps):
   t = t + delta_t
 
   dot_w = - (I_inv @ tilde_w) @ (I @ w)
-  # dot_C = - (tilde_w @ C)
   dot_beta = (1/2)*(B_beta @ w)
 
   w = w + dot_w * delta_t
   tilde_w = tilde(w)
   w_history.append(w)
 
-
   beta = beta + dot_beta * delta_t
   beta = beta / np.linalg.norm(beta)
   B_beta = B_from_beta(beta)
   C = dcm_from_beta(beta)
-  # C = C + dot_C * delta_t
   C_history.append(C)
 
   C_T = np.transpose(C)
