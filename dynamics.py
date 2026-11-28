@@ -10,9 +10,34 @@ w_3 = 4
 I_11 = 4
 I_22 = 3
 I_33 = 2
-# Direction Cosine Matrix and it's transpose at t = 0
-C = np.identity(3)
-C_T = np.transpose(C)
+# Starting attitude as a quaternion (Euler parameters)
+# (1 , 0 , 0 , 0) = no rotation: body axes start lined up with the reference axes
+b0 = 1
+b1 = 0
+b2 = 0
+b3 = 0
+
+def dcm_from_beta(beta):
+  b0, b1, b2, b3 = beta
+  return np.array([
+                  [b0**2 + b1**2 - b2**2 - b3**2 , 2*(b1*b2 + b0*b3) , 2*(b1*b3 - b0*b2)],
+                  [2*(b1*b2 - b0*b3) , b0**2 - b1**2 + b2**2 - b3**2 , 2*(b2*b3 + b0*b1)],
+                  [2*(b1*b3 + b0*b2) , 2*(b2*b3 - b0*b1) , b0**2 - b1**2 - b2**2 + b3**2],
+                  ])
+
+def tilde(w):
+  w_1, w_2, w_3 = w
+  return np.array([[0 , -w_3 , w_2],
+                    [w_3 , 0 , -w_1],
+                    [-w_2 , w_1 , 0]])
+
+def B_from_beta(beta):
+  b0, b1, b2, b3 = beta
+  return np.array([[-b1 , -b2 , -b3],
+                    [b0 , -b3 , b2],
+                    [b3 , b0 , -b1],
+                    [-b2 , b1 , b0]])
+
 # Time starting at 0s
 t = 0
 # Number of turns (we will be watching 10 turns)
@@ -25,9 +50,7 @@ T = turns * 1.1618
 steps = int(round(T / delta_t))
 
 w = np.array([w_1 , w_2 , w_3]) 
-tilde_w = np.array([[0 , -w_3 , w_2],
-                    [w_3 , 0 , -w_1],
-                    [-w_2 , w_1 , 0]])
+tilde_w = tilde(w)
 
 """
 # Length of vector: (w = sqrt(w_1^2 + w_2^2 + w_3^2))
@@ -42,12 +65,22 @@ I = np.array([[I_11 , 0 , 0],
               [0 , 0 , I_33]])
 I_inv = np.linalg.inv(I)
 
-# Solving euler rotational equation of motion
+beta = np.array([b0, b1, b2, b3])
+B_beta = B_from_beta(beta)
+
+# Direction Cosine Matrix gotten using quaternion and it's transpose at t = 0
+# C = np.identity(3)
+C = dcm_from_beta(beta)
+C_T = np.transpose(C)
+
+# Solving euler rotational equation of motion at t = 0
 dot_w = - (I_inv @ tilde_w) @ (I @ w)
-# Solving DCM Kinematic Differential Equation
-dot_C = - (tilde_w @ C)
+# Solving DCM Kinematic Differential Equation at t = 0
+# dot_C = - (tilde_w @ C)
+# Solving Euler parameter (quaternion) kinematic diff equation at t = 0
+dot_beta = (1/2) * (B_beta @ w)
 # Calculating Angular Moment at t = 0
-N_H = C_T @ (I @ w)
+N_H_O = C_T @ (I @ w)
 
 w_history = []
 C_history = []
@@ -55,12 +88,20 @@ C_history = []
 for s in range(steps):
   t = t + delta_t
 
-  w = w + dot_w * delta_t
   dot_w = - (I_inv @ tilde_w) @ (I @ w)
+  # dot_C = - (tilde_w @ C)
+  dot_beta = (1/2)*(B_beta @ w)
+
+  w = w + dot_w * delta_t
+  tilde_w = tilde(w)
   w_history.append(w)
 
-  C = C + dot_C * delta_t
-  dot_C = - (tilde_w @ C)
+
+  beta = beta + dot_beta * delta_t
+  beta = beta / np.linalg.norm(beta)
+  B_beta = B_from_beta(beta)
+  C = dcm_from_beta(beta)
+  # C = C + dot_C * delta_t
   C_history.append(C)
 
   C_T = np.transpose(C)
@@ -68,10 +109,3 @@ for s in range(steps):
   CCt = C @ C_T
 
 
-# print(w)
-# print(C)
-print("[C][C]^T : ")
-print(CCt)
-print("N_H : ")
-print(N_H)
-# print(N_H)
