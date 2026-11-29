@@ -43,13 +43,29 @@ def f(w , t):
   dot_w = - (I_inv @ tilde_w) @ (I @ w)
   return dot_w
 
-def rk4_step(w , t , delta_t):
-  k1 = f(w , t)
-  k2 = f(w + (1/2)*(k1)*(delta_t) , t + (1/2)*(delta_t))
-  k3 = f(w + (1/2)*(k2)*(delta_t) , t + (1/2)*(delta_t))
-  k4 = f(w + (k3)*(delta_t) , t + delta_t)
-  w = w + (1/6) * (k1 + 2 * k2 + 2 * k3 + k4) * delta_t
-  return w
+def g(beta , w , t):
+  B_beta = B_from_beta(beta)
+  dot_beta = (1/2) * (B_beta @ w)
+  return dot_beta
+
+def rk4_step(w , beta, t , delta_t):
+  k1_w = f(w , t)
+  k1_b = g(beta, w , t)
+
+  k2_w = f(w + (1/2)*(k1_w)*(delta_t) , t + (1/2)*(delta_t))
+  k2_b = g(beta + (1/2)*(k1_b)*(delta_t) , w + (1/2)*(k1_w)*(delta_t) , t + (1/2)*(delta_t))
+
+
+  k3_w = f(w + (1/2)*(k2_w)*(delta_t) , t + (1/2)*(delta_t))
+  k3_b = g(beta + (1/2)*(k2_b)*(delta_t) , w + (1/2)*(k2_w)*(delta_t) , t + (1/2)*(delta_t))
+
+  k4_w = f(w + (k3_w)*(delta_t) , t + delta_t)
+  k4_b = g(beta + (k3_b)*(delta_t) , w + (k3_w)*(delta_t) , t + delta_t)
+
+  w = w + (1/6) * (k1_w + 2 * k2_w + 2 * k3_w + k4_w) * delta_t
+  beta = beta + (1/6) * (k1_b + 2 * k2_b + 2 * k3_b + k4_b) * delta_t
+
+  return w , beta
  
 
 # Time starting at 0s
@@ -98,16 +114,11 @@ w_history = []
 C_history = []
 
 for s in range(1):
-  
-  w = rk4_step(w , t , delta_t)
-  tilde_w = tilde(w)
-  dot_w = - (I_inv @ tilde_w) @ (I @ w)
+  w , beta = rk4_step(w , beta , t , delta_t)
+  beta = beta / np.linalg.norm(beta)
+
   w_history.append(w)
 
-  beta = beta + dot_beta * delta_t
-  beta = beta / np.linalg.norm(beta)
-  B_beta = B_from_beta(beta)
-  dot_beta = (1/2)*(B_beta @ w)
   C = dcm_from_beta(beta)
   C_history.append(C)
 
