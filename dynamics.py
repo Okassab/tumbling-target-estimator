@@ -1,12 +1,9 @@
 import numpy as np
 
 # Angular velocity values taken for the made-up satellite
-# w_1 = 3
-# w_2 = 2
-# w_3 = 4
-w_1 = 3.004
-w_2 = 1.984
-w_3 = 4.006
+w_1 = 3
+w_2 = 2
+w_3 = 4
 # Inertia matrix values chosen following the rule
 I_11 = 4
 I_22 = 3
@@ -113,7 +110,7 @@ N_H_O = C_T @ (I @ w)
 w_history = []
 C_history = []
 
-for s in range(1):
+for s in range(steps):
   w , beta = rk4_step(w , beta , t , delta_t)
   beta = beta / np.linalg.norm(beta)
 
@@ -129,6 +126,5 @@ for s in range(1):
   t = t + delta_t
 
 
-print(w)
 
 
