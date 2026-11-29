@@ -76,7 +76,9 @@ T = turns * 1.1618
 # Number of steps over a full loop (currently 5809)
 steps = int(round(T / delta_t))
 
-w = np.array([w_1 , w_2 , w_3]) 
+w = np.array([w_1 , w_2 , w_3])
+w_T = np.transpose(w)
+
 tilde_w = tilde(w)
 
 """
@@ -106,9 +108,12 @@ dot_w = - (I_inv @ tilde_w) @ (I @ w)
 dot_beta = (1/2) * (B_beta @ w)
 # Calculating Angular Moment at t = 0
 N_H_O = C_T @ (I @ w)
+# Kinetic Energy Check
+KE = (1/2) * (w_T @ I) @ w
 
 w_history = []
 C_history = []
+print(KE)
 
 for s in range(steps):
   w , beta = rk4_step(w , beta , t , delta_t)
@@ -123,8 +128,10 @@ for s in range(steps):
   N_H = C_T @ (I @ w)
   CCt = C @ C_T
 
-  t = t + delta_t
+  w_T = np.transpose(w)
+  KE = (1/2) * (w_T @ I) @ w
 
+  t = t + delta_t
 
 
 
