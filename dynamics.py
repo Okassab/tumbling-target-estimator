@@ -1,9 +1,12 @@
 import numpy as np
 
 # Angular velocity values taken for the made-up satellite
-w_1 = 3
-w_2 = 2
-w_3 = 4
+# w_1 = 3
+# w_2 = 2
+# w_3 = 4
+w_1 = 3.004
+w_2 = 1.984
+w_3 = 4.006
 # Inertia matrix values chosen following the rule
 I_11 = 4
 I_22 = 3
@@ -20,8 +23,7 @@ def dcm_from_beta(beta):
   return np.array([
                   [b0**2 + b1**2 - b2**2 - b3**2 , 2*(b1*b2 + b0*b3) , 2*(b1*b3 - b0*b2)],
                   [2*(b1*b2 - b0*b3) , b0**2 - b1**2 + b2**2 - b3**2 , 2*(b2*b3 + b0*b1)],
-                  [2*(b1*b3 + b0*b2) , 2*(b2*b3 - b0*b1) , b0**2 - b1**2 - b2**2 + b3**2],
-                  ])
+                  [2*(b1*b3 + b0*b2) , 2*(b2*b3 - b0*b1) , b0**2 - b1**2 - b2**2 + b3**2],])
 
 def tilde(w):
   w_1, w_2, w_3 = w
@@ -35,6 +37,20 @@ def B_from_beta(beta):
                     [b0 , -b3 , b2],
                     [b3 , b0 , -b1],
                     [-b2 , b1 , b0]])
+
+def f(w , t):
+  tilde_w = tilde(w)
+  dot_w = - (I_inv @ tilde_w) @ (I @ w)
+  return dot_w
+
+def rk4_step(w , t , delta_t):
+  k1 = f(w , t)
+  k2 = f(w + (1/2)*(k1)*(delta_t) , t + (1/2)*(delta_t))
+  k3 = f(w + (1/2)*(k2)*(delta_t) , t + (1/2)*(delta_t))
+  k4 = f(w + (k3)*(delta_t) , t + delta_t)
+  w = w + (1/6) * (k1 + 2 * k2 + 2 * k3 + k4) * delta_t
+  return w
+ 
 
 # Time starting at 0s
 t = 0
@@ -61,6 +77,7 @@ T = 2 * np.pi / np.linalg.norm(w)
 I = np.array([[I_11 , 0 , 0],
               [0 , I_22 , 0],
               [0 , 0 , I_33]])
+
 I_inv = np.linalg.inv(I)
 
 beta = np.array([b0, b1, b2, b3])
@@ -80,24 +97,27 @@ N_H_O = C_T @ (I @ w)
 w_history = []
 C_history = []
 
-for s in range(steps):
-  t = t + delta_t
-
-  dot_w = - (I_inv @ tilde_w) @ (I @ w)
-  dot_beta = (1/2)*(B_beta @ w)
-
-  w = w + dot_w * delta_t
+for s in range(1):
+  
+  w = rk4_step(w , t , delta_t)
   tilde_w = tilde(w)
+  dot_w = - (I_inv @ tilde_w) @ (I @ w)
   w_history.append(w)
 
   beta = beta + dot_beta * delta_t
   beta = beta / np.linalg.norm(beta)
   B_beta = B_from_beta(beta)
+  dot_beta = (1/2)*(B_beta @ w)
   C = dcm_from_beta(beta)
   C_history.append(C)
 
   C_T = np.transpose(C)
   N_H = C_T @ (I @ w)
   CCt = C @ C_T
+
+  t = t + delta_t
+
+
+print(w)
 
 
