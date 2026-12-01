@@ -1,13 +1,14 @@
 import numpy as np
 
-# Angular velocity values taken for the made-up satellite
-w_1 = 3
-w_2 = 2
-w_3 = 4
-# Inertia matrix values chosen following the rule
-I_11 = 4
-I_22 = 3
-I_33 = 2
+d = np.array([0.025 , 0.033 , 0.0214])
+# Angular velocity was scaled using the direction above taken.
+# Another option is just taking the 3 values above as our angular velocity, but for more accuracy, we go with the second way.
+w = d / np.linalg.norm(d) * 0.0466
+w_T = np.transpose(w)
+# Inertia matrix values 
+I_11 = 16979.74
+I_22 = 124801.21
+I_33 = 129180.25
 # Starting attitude as a quaternion (Euler parameters)
 # (1 , 0 , 0 , 0) = no rotation: body axes start lined up with the reference axes
 b0 = 1
@@ -63,21 +64,19 @@ def rk4_step(w , beta, t , delta_t):
   beta = beta + (1/6) * (k1_b + 2 * k2_b + 2 * k3_b + k4_b) * delta_t
 
   return w , beta
- 
 
 # Time starting at 0s
 t = 0
 # Number of turns (we will be watching 10 turns)
 turns = 10
-# We used 100 steps per radian so we did delta_t = 0.185 / 100 = 0.00185 per step size (rounded to 0.002)
-delta_t = 0.002
-# The time it takes to finish 10 turns
-T = turns * 1.1618
+# Step size: 1 rad takes t_rad = 1/|w| seconds then we use 100 steps per radian, so delta_t = t_rad / 100
+w_size = np.linalg.norm(w)
+t_rad = 1 / w_size
+delta_t = t_rad / 100
+# The time it takes to finish {amount} turns
+T = turns * 2 * np.pi * t_rad
 # Number of steps over a full loop (currently 5809)
 steps = int(round(T / delta_t))
-
-w = np.array([w_1 , w_2 , w_3])
-w_T = np.transpose(w)
 
 tilde_w = tilde(w)
 
@@ -113,7 +112,6 @@ KE = (1/2) * (w_T @ I) @ w
 
 w_history = []
 C_history = []
-print(KE)
 
 for s in range(steps):
   w , beta = rk4_step(w , beta , t , delta_t)
@@ -132,6 +130,4 @@ for s in range(steps):
   KE = (1/2) * (w_T @ I) @ w
 
   t = t + delta_t
-
-
 
