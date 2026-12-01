@@ -132,4 +132,4 @@ for s in range(steps):
   t = t + delta_t
   t_history.append(t)
 
-np.savez("Scenario_A.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
+np.savez("scenario_A.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
