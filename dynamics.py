@@ -53,7 +53,6 @@ def rk4_step(w , beta, t , delta_t):
   k2_w = f(w + (1/2)*(k1_w)*(delta_t) , t + (1/2)*(delta_t))
   k2_b = g(beta + (1/2)*(k1_b)*(delta_t) , w + (1/2)*(k1_w)*(delta_t) , t + (1/2)*(delta_t))
 
-
   k3_w = f(w + (1/2)*(k2_w)*(delta_t) , t + (1/2)*(delta_t))
   k3_b = g(beta + (1/2)*(k2_b)*(delta_t) , w + (1/2)*(k2_w)*(delta_t) , t + (1/2)*(delta_t))
 
@@ -111,6 +110,7 @@ N_H_O = C_T @ (I @ w)
 KE = (1/2) * (w_T @ I) @ w
 
 w_history = []
+t_history = []
 C_history = []
 
 for s in range(steps):
@@ -130,4 +130,6 @@ for s in range(steps):
   KE = (1/2) * (w_T @ I) @ w
 
   t = t + delta_t
+  t_history.append(t)
 
+np.savez("Scenario_A.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
