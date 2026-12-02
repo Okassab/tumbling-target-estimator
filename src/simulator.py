@@ -1,7 +1,9 @@
 import numpy as np
+import matplotlib.pyplot as plt
+
 from dynamics import dcm_from_beta, tilde, B_from_beta, f, g, rk4_step
 
-d = np.array([0 , 0 , 0.0214])
+d = np.array([0.001, 1 , 0.001])
 # Angular velocity was scaled using the direction above taken.
 # Another option is just taking the 3 values above as our angular velocity, but for more accuracy, we go with the second way.
 w = d / np.linalg.norm(d) * 0.0466
@@ -65,7 +67,7 @@ KE = (1/2) * (w_T @ I) @ w
 w_history = []
 t_history = []
 C_history = []
-
+print(w)
 for s in range(steps):
   w , beta = rk4_step(w , beta , t , delta_t, I_inv, I)
   beta = beta / np.linalg.norm(beta)
@@ -85,4 +87,13 @@ for s in range(steps):
   t = t + delta_t
   t_history.append(t)
 
-np.savez("data/scenario_B.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
+# To prove that a flip happened in our Scenario C:
+w_hist = np.array(w_history)
+t_hist = np.array(t_history)
+flips = np.where(np.diff(np.sign(w_hist[:, 1])) != 0)[0]
+print(t_hist[flips])        # The timings when w2 happened, aka when the flips occured.
+
+plt.plot(t_hist, w_hist[:, 1])
+plt.xlabel("t (s)"); plt.ylabel("w2 (rad/s)")
+plt.show()
+np.savez("data/scenario_C.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
