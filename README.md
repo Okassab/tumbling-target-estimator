@@ -1,6 +1,6 @@
 # tumbling-target-estimator
 
-Camera-only estimation of a tumbling satellite's spin and inertia ratios, with 3σ bounds and a "not enough information" flag. A classical baseline, built and validated step by step in Python.
+Before a robotic spacecraft can capture a dead, tumbling satellite, it needs to know how the target is spinning and how its mass is spread out. This project estimates both from camera images alone: the spin and the inertia ratios, with 3σ uncertainty bounds, plus a flag for motions that can't reveal the inertia. It's a classical baseline, built and validated step by step in Python and tested on ESA's defunct Envisat satellite.
 
 ## Status
 - [x] Torque-free rigid-body simulator: Euler's equations, quaternion kinematics, RK4
