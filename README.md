@@ -13,12 +13,12 @@ Camera-only estimation of a tumbling satellite's spin and inertia ratios, with 3
 ## Validation
 All runs: Envisat [I] (scenario D uses I22 = I33 = 126990.73 kg·m²), |ω| = 0.0466 rad/s, RK4 with Δt ≈ 0.21 s, 10 turns (~22 min).
 
-| Scenario | Setup | Angular momentum drift | Kinetic energy drift | C Cᵀ − I | Behaviour check |
-|---|---|---|---|---|---|
-| A: general tumble | ω on all three axes | ~2e-7 of \|H\| ≈ 4978 (~1 part in 10^10) | ~2e-11 J | ~1e-16 | — |
-| B: major-axis spin | ω = (0, 0, 0.0466) | ~1e-12 | ~0 | ~1e-16 | ω stays constant |
-| C: middle-axis flip | 0.1% nudge on b1 and b3 | ~1e-7 of \|H\| ≈ 5816 | ~2e-11 J | ~1e-16 | ω2 flips at ~392 s and ~1119 s |
-| D: axisymmetric | I22 = I33 | ~2e-7 of \|H\| ≈ 5012 | ~9e-11 J | ~1e-16 | ω1 constant; ω2, ω3 circle every ~290 s |
+| Scenario | Setup | Angular momentum drift | Behaviour check |
+|---|---|---|---|
+| A: general tumble | ω on all three axes | ~2e-7 of \|H\| ≈ 4978 (~1 part in 10^10) | — |
+| B: major-axis spin | ω = (0, 0, 0.0466) | ~1e-12 | ω stays constant |
+| C: middle-axis flip | 0.1% nudge on b1 and b3 | ~1e-7 of \|H\| ≈ 5816 | ω2 flips at ~392 s and ~1119 s |
+| D: axisymmetric | I22 = I33 | ~2e-7 of \|H\| ≈ 5012 | ω1 constant; ω2, ω3 circle every ~290 s |
 
 ## Envisat data
 **N. Ortiz Gómez & S. J. I. Walker (2015), "Earth's gravity gradient and eddy currents effects on the rotational dynamics of space debris objects: Envisat case study", Advances in Space Research:**
