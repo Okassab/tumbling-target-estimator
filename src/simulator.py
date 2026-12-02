@@ -1,7 +1,7 @@
 import numpy as np
 from dynamics import dcm_from_beta, tilde, B_from_beta, f, g, rk4_step
 
-d = np.array([0.025 , 0.033 , 0.0214])
+d = np.array([0 , 0 , 0.0214])
 # Angular velocity was scaled using the direction above taken.
 # Another option is just taking the 3 values above as our angular velocity, but for more accuracy, we go with the second way.
 w = d / np.linalg.norm(d) * 0.0466
@@ -85,4 +85,4 @@ for s in range(steps):
   t = t + delta_t
   t_history.append(t)
 
-np.savez("data/scenario_A.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
+np.savez("data/scenario_B.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
