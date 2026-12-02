@@ -6,7 +6,7 @@ Camera-only estimation of a tumbling satellite's spin and inertia ratios, with 3
 - [x] Torque-free rigid-body simulator: Euler's equations, quaternion kinematics, RK4
 - [x] Validation: angular momentum, kinetic energy and orthogonality checks, plus analytic special cases
 - [x] Mock target: ESA's Envisat, from published mass properties and its measured spin
-- [x] Scenarios B–D (principal-axis spin, intermediate-axis flip, axisymmetric)
+- [x] Scenarios A–D (principal-axis spin, intermediate-axis flip, axisymmetric)
 - [ ] Estimator: least squares, 3σ bounds, identifiability test
 - [ ] Stereo rendering (Blender) and feature-based front end
 
