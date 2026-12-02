@@ -10,7 +10,8 @@ w = d / np.linalg.norm(d) * 0.0466
 w_T = np.transpose(w)
 # Inertia matrix values 
 I_11 = 16979.74
-I_22 = I_33 = (124801.21 + 129180.25) / 2
+I_22 = 124801.21
+I_33 = 129180.25
 # Starting attitude as a quaternion (Euler parameters)
 # (1 , 0 , 0 , 0) = no rotation: body axes start lined up with the reference axes
 b0 = 1
@@ -86,4 +87,3 @@ for s in range(steps):
   t = t + delta_t
   t_history.append(t)
 
-np.savez("data/scenario_D.npz" , t = np.array(t_history) , C = np.array(C_history) , w = np.array(w_history) , I = I)
