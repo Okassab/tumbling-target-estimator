@@ -1,6 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
-
 from dynamics import dcm_from_beta, tilde, B_from_beta, f, g, rk4_step
 
 d = np.array([0.025 , 0.033 , 0.0214])
