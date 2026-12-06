@@ -34,6 +34,7 @@ total_steps = len(data['t'])
 
 def predict_C(w, beta, t, delta_t, I_inv , I):
   C_predict_history = []
+
   for s in range(total_steps):
     w , beta = rk4_step(w , beta , t , delta_t, I_inv , I)
     beta = beta / np.linalg.norm(beta)
@@ -44,7 +45,6 @@ def predict_C(w, beta, t, delta_t, I_inv , I):
   return C_predict_history
 
 for arr in range(len(C_pictures)):
-
   e1 , e2 , e3 = np.random.normal(loc=0.0 , scale=1.0, size = 3)
   e = np.array([e1 , e2 , e3])
   length = np.linalg.norm(e)
@@ -85,5 +85,10 @@ for arr in range(len(C_pictures)):
   print(np.median(np.rad2deg(phi_history))) = 0.6558466229560284
   '''
 
+C_predict_history = predict_C(w, beta, t, delta_t, I_inv , I)
 
+# C_pred . C_pictures^T = C . C^T = I
+C_pictures_T = np.transpose(C_pictures)
+C_diff = C_predict_history @ C_pictures_T
 
+C_angle = np.arccos(np.clip(1/2*(C_diff[0][0] + C_diff[1][1] + C_diff[2][2] - 1 ) , -1 , 1))
