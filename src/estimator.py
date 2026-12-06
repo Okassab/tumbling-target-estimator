@@ -86,9 +86,30 @@ for arr in range(len(C_pictures)):
   '''
 
 C_predict_history = predict_C(w, beta, t, delta_t, I_inv , I)
+C_pictures_T = np.transpose(C_pictures, (0, 2, 1))
 
 # C_pred . C_pictures^T = C . C^T = I
-C_pictures_T = np.transpose(C_pictures)
 C_diff = C_predict_history @ C_pictures_T
 
-C_angle = np.arccos(np.clip(1/2*(C_diff[0][0] + C_diff[1][1] + C_diff[2][2] - 1 ) , -1 , 1))
+C_angle = np.arccos(np.clip(1/2*(C_diff[:,0,0] + C_diff[:,1,1] + C_diff[:,2,2] - 1 ) , -1 , 1))
+
+"""
+We check predict_C with the true params where each predicted C should match its picture.
+C_diff = C_predict · C_picturesᵀ should be ≈ I, so its angle (Schaub Eq. 3.73)
+should be close to 0 for every picture.
+
+print(np.max(np.rad2deg(C_angle))) = 2.091309789151873e-06
+"""
+
+C_measured_T = np.transpose(C_measured_history, (0, 2, 1))
+
+def mismatch(params):
+  w, beta, I_inv, I = build_start_state(params)
+  C_predict_history = predict_C(w, beta, t , delta_t , I_inv, I)
+
+  C_diff = C_predict_history @ C_measured_T
+  C_angle = np.arccos(np.clip(1/2*(C_diff[:, 0, 0] + C_diff[:, 1, 1] + C_diff[:, 2, 2] - 1), -1, 1))
+  return C_angle
+
+print(np.max(np.rad2deg(mismatch(true_params))))     # should be close to 1.32
+print(np.median(np.rad2deg(mismatch(true_params))))  # should be close to 0.66
