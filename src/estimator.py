@@ -111,5 +111,5 @@ def mismatch(params):
   C_angle = np.arccos(np.clip(1/2*(C_diff[:, 0, 0] + C_diff[:, 1, 1] + C_diff[:, 2, 2] - 1), -1, 1))
   return C_angle
 
-print(np.max(np.rad2deg(mismatch(true_params))))     # should be close to 1.32
-print(np.median(np.rad2deg(mismatch(true_params))))  # should be close to 0.66
+# print(np.max(np.rad2deg(mismatch(true_params)))) 
+# print(np.median(np.rad2deg(mismatch(true_params)))) 
